@@ -124,19 +124,43 @@ export function writeRulesSummary(f: BoardFacts): { headline: string; narrative:
   return { headline, narrative: parts.join(" ") };
 }
 
-/** Optional LLM step. Uses the Vercel AI Gateway (OpenAI-compatible API) when credentials exist. */
-export async function writeAiSummary(f: BoardFacts, oidcToken?: string): Promise<{ headline: string; narrative: string; model: string } | null> {
+let gatewayRefused = false;
+
+/** Where to send the prompt: Google Gemini (free key), any OpenAI-compatible API, or the Vercel AI Gateway. */
+function aiProvider(oidcToken?: string): { url: string; token: string; model: string } | null {
+  if (process.env.AI_SUMMARY === "off") return null;
+  if (process.env.GEMINI_API_KEY) {
+    return {
+      url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      token: process.env.GEMINI_API_KEY,
+      model: process.env.AI_SUMMARY_MODEL || "gemini-2.5-flash",
+    };
+  }
+  if (process.env.AI_API_KEY && process.env.AI_BASE_URL) {
+    return {
+      url: process.env.AI_BASE_URL.replace(/\/$/, "") + "/chat/completions",
+      token: process.env.AI_API_KEY,
+      model: process.env.AI_SUMMARY_MODEL || "gpt-4.1-mini",
+    };
+  }
   // On Vercel, each request carries a short-lived OIDC token that the AI Gateway accepts.
   const token = process.env.AI_GATEWAY_API_KEY || oidcToken || process.env.VERCEL_OIDC_TOKEN;
-  if (!token || process.env.AI_SUMMARY === "off") {
-    if (process.env.VERCEL) console.info("AI summary: no AI Gateway credentials, using the rule-based summary");
+  if (!token || gatewayRefused) return null;
+  return { url: "https://ai-gateway.vercel.sh/v1/chat/completions", token, model: process.env.AI_SUMMARY_MODEL || "openai/gpt-4.1-mini" };
+}
+
+/** Optional LLM step. Returns null (and the caller uses the rule-based text) when no provider is set up or the call fails. */
+export async function writeAiSummary(f: BoardFacts, oidcToken?: string): Promise<{ headline: string; narrative: string; model: string } | null> {
+  const provider = aiProvider(oidcToken);
+  if (!provider) {
+    if (process.env.VERCEL) console.info("AI summary: no AI provider configured, using the rule-based summary");
     return null;
   }
-  const model = process.env.AI_SUMMARY_MODEL || "openai/gpt-4.1-mini";
+  const { url, token, model } = provider;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 9000);
   try {
-    const res = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+    const res = await fetch(url, {
       method: "POST",
       signal: controller.signal,
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
@@ -157,6 +181,8 @@ export async function writeAiSummary(f: BoardFacts, oidcToken?: string): Promise
     });
     if (!res.ok) {
       console.warn("AI summary unavailable:", res.status, (await res.text()).slice(0, 200));
+      // The gateway answers 401/403 until the account is verified; stop asking on every summary.
+      if (url.includes("ai-gateway.vercel.sh") && (res.status === 401 || res.status === 403)) gatewayRefused = true;
       return null;
     }
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };

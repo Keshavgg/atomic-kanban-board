@@ -5,7 +5,7 @@ A Trello-style project board with a real backend: boards, lists and cards, drag-
 Built for the Atomic Computing AI Software Engineering Internship build task.
 
 - **Live app:** https://atomicflow-kanban.vercel.app
-- **Try it in one click:** on the sign-in page, pick *Owner*, *Member* or *Viewer* to open the shared demo board as that role. Open two roles in two windows to watch changes arrive live.
+- **Try it in one click:** on the sign-in page, pick *Owner*, *Member* or *Viewer* to open the shared demo board as that role. Sign in as a second role in a private window to watch changes arrive live. Demo accounts can also create their own boards and share them with the other demo accounts; those boards are cleared after 24 hours.
 
 ## What it does
 
@@ -56,7 +56,7 @@ tests/          Vitest + Supertest (22 tests)
 
 **Ordering.** Cards and lists store a floating-point `position`. Dropping a card between two others takes the midpoint, so a move updates one row. When the gap gets too small, that column is renumbered.
 
-**AI summary.** The server first computes the facts from the database (pure function, unit tested). If an AI provider is configured (Vercel AI Gateway, `AI_GATEWAY_API_KEY`), a model turns those facts into a short status update. It only ever sees the computed numbers, so it can't invent cards. Without a key, or if the model is slow, the same facts are written up by rules, and the panel says which one you're looking at.
+**AI summary.** The server first computes the facts from the database (pure function, unit tested). If an AI provider is configured (a free Google Gemini key in `GEMINI_API_KEY`, any OpenAI-compatible API via `AI_API_KEY` + `AI_BASE_URL`, or the Vercel AI Gateway), a model turns those facts into a short status update. It only ever sees the computed numbers, so it can't invent cards. Without a key, or if the model is slow, the same facts are written up by rules, and the panel says which one you're looking at.
 
 ## Run it locally
 
@@ -66,7 +66,7 @@ npm run dev        # API on :3001, app on :5173
 npm test           # 22 API, permission and summary tests
 ```
 
-Environment variables (production): `JWT_SECRET` (32+ characters), `BLOB_READ_WRITE_TOKEN` (set automatically when a Vercel Blob store is connected), optional `AI_GATEWAY_API_KEY`.
+Environment variables (production): `JWT_SECRET` (32+ characters), `BLOB_READ_WRITE_TOKEN` (set automatically when a Vercel Blob store is connected), optional `GEMINI_API_KEY` (or `AI_API_KEY` + `AI_BASE_URL`, or `AI_GATEWAY_API_KEY`) for the AI-written summary. The live demo currently runs the rule-based summary.
 
 ## What I'd improve next
 
