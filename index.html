@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AtomicFlow — Project Management Board</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div class="brand-name">AtomicFlow</div>
+          <div class="brand-sub">Kanban Workspace</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-head">
+          <span>Boards</span>
+          <button id="btn-new-board" class="icon-btn" title="New board" data-perm="manageBoard">+</button>
+        </div>
+        <div id="board-list" class="board-list"></div>
+      </div>
+
+      <div class="sidebar-section rbac-box">
+        <label class="label" for="role-select">Active Role (RBAC)</label>
+        <select id="role-select">
+          <option value="owner">Owner — Full Access</option>
+          <option value="member">Member — Edit Cards &amp; Lists</option>
+          <option value="viewer">Viewer — Read-Only</option>
+        </select>
+        <p id="role-desc" class="role-desc"></p>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-export" class="ghost-btn">Export JSON</button>
+        <button id="btn-reset" class="ghost-btn danger" data-perm="manageBoard">Reset Demo</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="board-title-wrap">
+          <h1 id="board-title">Loading...</h1>
+          <span id="role-pill" class="pill owner">OWNER</span>
+        </div>
+        <div class="topbar-actions">
+          <input id="search-input" type="search" placeholder="Search cards..." />
+          <select id="priority-filter" aria-label="Filter by priority">
+            <option value="all">All priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <button id="btn-ai-summary" class="primary-btn">AI Board Summary</button>
+          <button id="btn-add-list" class="secondary-btn" data-perm="editContent">+ Add List</button>
+        </div>
+      </header>
+
+      <div id="board-stats" class="stats-bar"></div>
+      <section id="board-canvas" class="board-canvas" aria-label="Project board lists"></section>
+    </main>
+  </div>
+
+  <!-- Card Modal -->
+  <div id="card-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="card-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="card-modal-title">Edit Card</h2>
+        <button class="icon-btn" id="card-modal-close" aria-label="Close">×</button>
+      </div>
+      <form id="card-form">
+        <label>Title
+          <input id="card-title" required placeholder="Ship onboarding flow" />
+        </label>
+        <label>Description
+          <textarea id="card-desc" rows="3" placeholder="Acceptance criteria, notes, links..."></textarea>
+        </label>
+        <div class="form-row">
+          <label>Priority
+            <select id="card-priority">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+          <label>Due Date
+            <input id="card-due" type="date" />
+          </label>
+          <label>Assignee
+            <input id="card-assignee" placeholder="e.g. Keshav" />
+          </label>
+        </div>
+        <label>Tags (comma-separated)
+          <input id="card-tags" placeholder="frontend, api, bug" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="btn-delete-card" class="ghost-btn danger" data-perm="editContent">Delete Card</button>
+          <div class="spacer"></div>
+          <button type="button" id="btn-cancel-card" class="secondary-btn">Cancel</button>
+          <button type="submit" id="btn-save-card" class="primary-btn" data-perm="editContent">Save Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI Summary Modal -->
+  <div id="summary-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2 id="summary-title">AI Board Summary</h2>
+        <button class="icon-btn" id="summary-close" aria-label="Close">×</button>
+      </div>
+      <div id="summary-content" class="summary-content"></div>
+      <div class="modal-actions">
+        <div class="spacer"></div>
+        <button type="button" id="summary-copy" class="secondary-btn">Copy Summary</button>
+        <button type="button" id="summary-ok" class="primary-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
