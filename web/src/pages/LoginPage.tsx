@@ -34,10 +34,9 @@ export default function LoginPage() {
     try {
       const { user } = await fn();
       qc.setQueryData(["me"], user);
-      navigate(goTo, { replace: true });
+      navigate(goTo, { replace: true }); // busy stays set so the redirect below can't race this navigation
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
-    } finally {
       setBusy(null);
     }
   }
@@ -59,7 +58,6 @@ export default function LoginPage() {
       navigate(demoBoard ? `/b/${demoBoard.id}` : "/", { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't start the demo. Please try again.");
-    } finally {
       setBusy(null);
     }
   }
