@@ -128,7 +128,10 @@ export function writeRulesSummary(f: BoardFacts): { headline: string; narrative:
 export async function writeAiSummary(f: BoardFacts, oidcToken?: string): Promise<{ headline: string; narrative: string; model: string } | null> {
   // On Vercel, each request carries a short-lived OIDC token that the AI Gateway accepts.
   const token = process.env.AI_GATEWAY_API_KEY || oidcToken || process.env.VERCEL_OIDC_TOKEN;
-  if (!token || process.env.AI_SUMMARY === "off") return null;
+  if (!token || process.env.AI_SUMMARY === "off") {
+    if (process.env.VERCEL) console.info("AI summary: no AI Gateway credentials, using the rule-based summary");
+    return null;
+  }
   const model = process.env.AI_SUMMARY_MODEL || "openai/gpt-4.1-mini";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 9000);
@@ -160,7 +163,8 @@ export async function writeAiSummary(f: BoardFacts, oidcToken?: string): Promise
     const parsed = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");
     if (typeof parsed.headline !== "string" || typeof parsed.narrative !== "string") return null;
     return { headline: parsed.headline.slice(0, 160), narrative: parsed.narrative.slice(0, 700), model };
-  } catch {
+  } catch (err) {
+    console.warn("AI summary failed:", (err as Error).message);
     return null;
   } finally {
     clearTimeout(timer);

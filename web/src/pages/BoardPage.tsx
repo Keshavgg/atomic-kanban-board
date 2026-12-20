@@ -95,7 +95,7 @@ function Board({ data }: { data: BoardData }) {
               {data.members.length > 4 && <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-column text-xs font-bold ring-2 ring-white">+{data.members.length - 4}</span>}
             </button>
             {perms.has("members:manage") && (
-              <Button size="sm" onClick={() => setSharing(true)}>
+              <Button size="sm" onClick={() => setSharing(true)} aria-label="Share board">
                 <UserPlus className="h-4 w-4" /> <span className="hidden sm:inline">Share</span>
               </Button>
             )}
