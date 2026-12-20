@@ -264,6 +264,8 @@ function SortableCard({ card, assignee, done, disabled, onOpen }: { card: Card; 
       style={{ transform: CSS.Translate.toString(transform), transition }}
       {...attributes}
       {...listeners}
+      // dnd-kit marks non-draggable items aria-disabled, but the card can still be opened.
+      aria-disabled={false}
       role="button"
       aria-roledescription={disabled ? "card" : "draggable card"}
       aria-label={`${card.title}. Open card`}

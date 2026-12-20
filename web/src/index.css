@@ -23,7 +23,6 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "tnum" 1;
 }
 
 /* Graph-paper dots behind the board, the one decorative texture in the app. */

@@ -24,7 +24,8 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  if (me.data) return <Navigate to="/" replace />;
+  // While a sign-in is finishing, let it navigate itself (to the demo board, for example).
+  if (me.data && !busy) return <Navigate to="/" replace />;
   const next = (location.state as { from?: string } | null)?.from ?? "/";
 
   async function finish(fn: () => Promise<{ user: unknown }>, key: string, goTo = next) {

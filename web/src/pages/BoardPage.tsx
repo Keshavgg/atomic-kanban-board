@@ -194,9 +194,9 @@ function FilterBar({ data, filters, setFilters, searchRef }: { data: BoardData; 
             key={p}
             onClick={() => setFilters({ ...filters, priority: p })}
             aria-pressed={filters.priority === p}
-            className={clsx("h-7 rounded-md px-2.5 text-xs font-semibold capitalize", filters.priority === p ? "bg-ink text-white" : "text-ink-soft hover:bg-paper")}
+            className={clsx("h-7 rounded-md px-2.5 text-xs font-semibold", filters.priority === p ? "bg-ink text-white" : "text-ink-soft hover:bg-paper")}
           >
-            {p === "all" ? "Any priority" : p}
+            {p === "all" ? "Any priority" : p[0].toUpperCase() + p.slice(1)}
           </button>
         ))}
       </div>

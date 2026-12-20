@@ -544,7 +544,8 @@ export function createApp(opts: { storage?: Storage } = {}) {
     });
     const cached = summaryCache.get(facts.key);
     if (cached) return res.json(cached);
-    const ai = await writeAiSummary(facts.facts);
+    const oidc = req.headers["x-vercel-oidc-token"];
+    const ai = await writeAiSummary(facts.facts, typeof oidc === "string" ? oidc : undefined);
     const text = ai ?? writeRulesSummary(facts.facts);
     const summary: BoardSummary = { ...facts.facts, ...text, source: ai ? "ai" : "rules", model: ai?.model, generatedAt: now() };
     if (summaryCache.size > 200) summaryCache.clear();

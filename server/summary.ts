@@ -125,8 +125,9 @@ export function writeRulesSummary(f: BoardFacts): { headline: string; narrative:
 }
 
 /** Optional LLM step. Uses the Vercel AI Gateway (OpenAI-compatible API) when credentials exist. */
-export async function writeAiSummary(f: BoardFacts): Promise<{ headline: string; narrative: string; model: string } | null> {
-  const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+export async function writeAiSummary(f: BoardFacts, oidcToken?: string): Promise<{ headline: string; narrative: string; model: string } | null> {
+  // On Vercel, each request carries a short-lived OIDC token that the AI Gateway accepts.
+  const token = process.env.AI_GATEWAY_API_KEY || oidcToken || process.env.VERCEL_OIDC_TOKEN;
   if (!token || process.env.AI_SUMMARY === "off") return null;
   const model = process.env.AI_SUMMARY_MODEL || "openai/gpt-4.1-mini";
   const controller = new AbortController();
@@ -151,7 +152,10 @@ export async function writeAiSummary(f: BoardFacts): Promise<{ headline: string;
         ],
       }),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn("AI summary unavailable:", res.status, (await res.text()).slice(0, 200));
+      return null;
+    }
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     const parsed = JSON.parse(data.choices?.[0]?.message?.content ?? "{}");
     if (typeof parsed.headline !== "string" || typeof parsed.narrative !== "string") return null;
