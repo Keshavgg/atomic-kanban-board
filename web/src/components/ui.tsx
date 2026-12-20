@@ -83,7 +83,7 @@ export function Modal({ open, onClose, title, children, width = "max-w-lg", labe
     const node = ref.current;
     const me = Symbol("modal");
     modalStack.push(me);
-    const first = node?.querySelector<HTMLElement>("[data-autofocus], input, textarea, select, button");
+    const first = node?.querySelector<HTMLElement>("[data-autofocus]") ?? node?.querySelector<HTMLElement>("input, textarea, select, button");
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (modalStack[modalStack.length - 1] !== me) return;

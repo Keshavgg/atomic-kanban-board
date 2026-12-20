@@ -107,6 +107,7 @@ export function ShareDialog({ data, open, onClose }: { data: BoardData; open: bo
         <ul className="divide-y divide-line">
           {data.members.map((m) => {
             const isMe = m.id === me.data?.id;
+            const soleOwner = m.role === "owner" && data.members.filter((x) => x.role === "owner").length === 1;
             return (
               <li key={m.id} className="flex items-center gap-3 py-2.5">
                 <Avatar name={m.name} color={m.color} size={34} />
@@ -123,15 +124,19 @@ export function ShareDialog({ data, open, onClose }: { data: BoardData; open: bo
                       value={m.role}
                       onChange={(e) => setMemberRole.mutate({ userId: m.id, role: e.target.value as Role })}
                       aria-label={`Role for ${m.name}`}
-                      className="h-8 rounded-lg border border-line bg-white px-2 text-sm"
+                      disabled={soleOwner}
+                      title={soleOwner ? "Every board needs at least one owner" : undefined}
+                      className="h-8 rounded-lg border border-line bg-white px-2 text-sm disabled:opacity-60"
                     >
                       <option value="owner">Owner</option>
                       <option value="member">Member</option>
                       <option value="viewer">Viewer</option>
                     </select>
-                    <button onClick={() => remove.mutate(m.id)} className="rounded-md px-2 py-1 text-xs font-semibold text-ink-soft hover:bg-high/10 hover:text-[#b3262b]">
-                      {isMe ? "Leave" : "Remove"}
-                    </button>
+                    {!soleOwner && (
+                      <button onClick={() => remove.mutate(m.id)} className="rounded-md px-2 py-1 text-xs font-semibold text-ink-soft hover:bg-high/10 hover:text-[#b3262b]">
+                        {isMe ? "Leave" : "Remove"}
+                      </button>
+                    )}
                   </>
                 ) : (
                   <>
