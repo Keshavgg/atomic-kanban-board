@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-ink: #1b2a41;
+  --color-ink-soft: #4a5a73;
+  --color-ink-faint: #7a879b;
+  --color-paper: #eef2f7;
+  --color-column: #e2e8f0;
+  --color-line: #d5dde8;
+  --color-cobalt: #2f5bea;
+  --color-cobalt-dark: #2248c4;
+  --color-cobalt-tint: #e6ecfd;
+  --color-high: #e5484d;
+  --color-medium: #f0a020;
+  --color-low: #3a9d5d;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Graph-paper dots behind the board, the one decorative texture in the app. */
+.board-canvas {
+  background-image: radial-gradient(rgb(27 42 65 / 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+:focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; border-radius: 6px; }
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(27 42 65 / 0.25) transparent; }
+
+@keyframes panel-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pop-in { from { transform: scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.anim-panel { animation: panel-in 180ms ease-out; }
+.anim-pop { animation: pop-in 140ms ease-out; }
+.anim-toast { animation: toast-in 160ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-panel, .anim-pop, .anim-toast { animation: none; }
+  * { transition: none !important; }
+}
