@@ -208,7 +208,7 @@ export function createApp(opts: { storage?: Storage } = {}) {
 
   app.post("/api/auth/login", authLimiter, h(async (req, res) => {
     const body = parse(S.login, req.body);
-    const user = await store.read((db) => db.get<UserRow>("SELECT * FROM users WHERE email = ?", [body.email]));
+    const user = await store.read((db) => db.get<UserRow>("SELECT * FROM users WHERE email = ?", [body.email]), { fresh: true });
     const ok = user && user.password_hash !== "!" && (await bcrypt.compare(body.password, user.password_hash));
     if (!user || !ok) throw new HttpError(401, "That email and password don't match.", "bad_credentials");
     setSession(res, user.id);
@@ -259,6 +259,7 @@ export function createApp(opts: { storage?: Storage } = {}) {
          ORDER BY b.is_demo DESC, b.updated_at DESC`,
         [me(req)],
       ),
+      { fresh: true },
     );
     res.json({ boards: boards.map((b) => ({ ...b, isDemo: !!b.isDemo })) });
   }));
@@ -282,7 +283,7 @@ export function createApp(opts: { storage?: Storage } = {}) {
   }));
 
   app.get("/api/boards/:boardId", requireAuth, h(async (req, res) => {
-    res.json(await store.read((db) => loadBoard(db, req.params.boardId as string, me(req))));
+    res.json(await store.read((db) => loadBoard(db, req.params.boardId as string, me(req)), { fresh: true }));
   }));
 
   /** Cheap endpoint the UI polls every few seconds; when the number changes, it refetches the board. */
@@ -319,12 +320,13 @@ export function createApp(opts: { storage?: Storage } = {}) {
   }));
 
   app.post("/api/boards/:boardId/reset", requireAuth, h(async (req, res) => {
-    await store.write((db) => {
+    const fresh = await store.write((db) => {
       const { board } = requireBoard(db, req.params.boardId as string, me(req), "board:reset");
       if (!board.is_demo) throw new HttpError(400, "Only the demo board can be reset.", "validation");
       seedDemoBoard(db);
+      return loadBoard(db, board.id, me(req));
     });
-    res.json({ ok: true });
+    res.json(fresh);
   }));
 
   app.get("/api/boards/:boardId/activity", requireAuth, h(async (req, res) => {
@@ -334,7 +336,7 @@ export function createApp(opts: { storage?: Storage } = {}) {
         "SELECT a.id, a.message, a.created_at AS createdAt, u.name AS userName, u.color AS userColor FROM activity a LEFT JOIN users u ON u.id = a.user_id WHERE a.board_id = ? ORDER BY a.id DESC LIMIT 50",
         [board.id],
       );
-    });
+    }, { fresh: true });
     res.json({ items });
   }));
 

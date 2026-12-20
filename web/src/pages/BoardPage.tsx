@@ -244,8 +244,8 @@ function BoardMenu({ data }: { data: BoardData }) {
   });
   const reset = useMutation({
     mutationFn: () => api.resetDemo(data.board.id),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: boardKey(data.board.id) });
+    onSuccess: (fresh) => {
+      qc.setQueryData(boardKey(data.board.id), fresh);
       setConfirm(null);
       toast("Demo board reset", "success");
     },

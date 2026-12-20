@@ -244,7 +244,7 @@ export function BoardCanvas({ data, filters, onOpenCard }: { data: BoardData; fi
         ) : activeList ? (
           <div className="w-[288px] rotate-[1deg] rounded-xl bg-column p-3 opacity-95 shadow-2xl">
             <div className="font-bold">{activeList.title}</div>
-            <div className="mt-1 text-xs text-ink-soft">{columns[activeList.id]?.length ?? 0} cards</div>
+            <div className="mt-1 text-xs text-ink-soft">{columns[activeList.id]?.length ?? 0} {(columns[activeList.id]?.length ?? 0) === 1 ? "card" : "cards"}</div>
           </div>
         ) : null}
       </DragOverlay>
@@ -317,7 +317,7 @@ function ListColumn({ boardId, list, total, canDrag, perms, children }: { boardI
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={clsx("flex max-h-full w-[288px] shrink-0 snap-start flex-col rounded-xl bg-column", isDragging && "opacity-40")}
-      aria-label={`${list.title}, ${total} cards`}
+      aria-label={`${list.title}, ${total} ${total === 1 ? "card" : "cards"}`}
     >
       <header className="flex items-center gap-1 px-2 pb-1 pt-2">
         {canDrag && (

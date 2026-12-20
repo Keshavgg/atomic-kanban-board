@@ -50,7 +50,7 @@ export const api = {
   version: (id: string) => call<{ version: number; lastActivity: string | null }>("GET", `/boards/${id}/version`),
   updateBoard: (id: string, b: { name?: string; color?: string }) => call<BoardData>("PATCH", `/boards/${id}`, b),
   deleteBoard: (id: string) => call<void>("DELETE", `/boards/${id}`),
-  resetDemo: (id: string) => call<{ ok: true }>("POST", `/boards/${id}/reset`),
+  resetDemo: (id: string) => call<BoardData>("POST", `/boards/${id}/reset`),
   activity: (id: string) => call<{ items: ActivityItem[] }>("GET", `/boards/${id}/activity`),
   summary: (id: string, today: string) => call<BoardSummary>("POST", `/boards/${id}/summary`, { today }),
 

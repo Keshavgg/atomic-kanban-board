@@ -265,10 +265,13 @@ export class Store {
     }
   }
 
-  /** Read-only access. Data may be up to ~1.5s old across server instances. */
-  read<T>(fn: (db: Sql) => T): Promise<T> {
+  /**
+   * Read-only access. By default data may be up to ~1.5s old across server instances (fine for polling);
+   * pass { fresh: true } to check storage first, so a user always reads back their own writes.
+   */
+  read<T>(fn: (db: Sql) => T, opts: { fresh?: boolean } = {}): Promise<T> {
     return this.lock.run(async () => {
-      await this.sync(false);
+      await this.sync(!!opts.fresh);
       return fn(new Sql(this.db!));
     });
   }

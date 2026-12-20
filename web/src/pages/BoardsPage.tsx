@@ -64,7 +64,7 @@ export default function BoardsPage() {
                       </div>
                       <div className="mt-2 flex items-center justify-between text-sm text-ink-soft">
                         <span>
-                          {b.doneCount} of {b.cardCount} cards done
+                          {b.doneCount} of {b.cardCount} {b.cardCount === 1 ? "card" : "cards"} done
                         </span>
                         <span className="inline-flex items-center gap-1">
                           <Users className="h-3.5 w-3.5" /> {b.memberCount}
