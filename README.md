@@ -4,7 +4,7 @@ A Trello-style project board with a real backend: boards, lists and cards, drag-
 
 Built for the Atomic Computing AI Software Engineering Internship build task.
 
-- **Live app:** https://atomicflow.vercel.app
+- **Live app:** https://atomicflow-kanban.vercel.app
 - **Try it in one click:** on the sign-in page, pick *Owner*, *Member* or *Viewer* to open the shared demo board as that role. Open two roles in two windows to watch changes arrive live.
 
 ## What it does
