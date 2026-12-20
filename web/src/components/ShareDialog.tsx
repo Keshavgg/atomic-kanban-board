@@ -93,7 +93,10 @@ export function ShareDialog({ data, open, onClose }: { data: BoardData; open: bo
                 Add
               </Button>
             </div>
-            <p className="mt-1.5 text-xs text-ink-soft">{ROLE_HELP[role]}. They need an AtomicFlow account first.</p>
+            <p className="mt-1.5 text-xs text-ink-soft">
+              {ROLE_HELP[role]}. They need an AtomicFlow account first.
+              {me.data?.isDemo && " Demo accounts you can add: member@atomicflow.demo, viewer@atomicflow.demo."}
+            </p>
           </form>
         )}
         {error && (

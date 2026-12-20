@@ -26,18 +26,16 @@ export default function BoardsPage() {
             <h1 className="text-3xl font-extrabold tracking-tight">Your boards</h1>
             <p className="mt-1 text-ink-soft">Pick up where your team left off.</p>
           </div>
-          {!me.data?.isDemo && (
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              <Plus className="h-4 w-4" /> New board
-            </Button>
-          )}
+          <Button variant="primary" onClick={() => setCreating(true)}>
+            <Plus className="h-4 w-4" /> New board
+          </Button>
         </div>
 
         {me.data?.isDemo && (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cobalt/30 bg-cobalt-tint px-4 py-3 text-sm">
-            <span>You're on a shared demo account, so new boards are switched off. Create a free account to make your own boards and invite people.</span>
+            <span>You're on a shared demo account. Boards you create here are visible to other visitors and are cleared after 24 hours. Try sharing one with Riya (member@atomicflow.demo) or Dev (viewer@atomicflow.demo).</span>
             <Button size="sm" onClick={signOut}>
-              Create an account
+              Create your own account
             </Button>
           </div>
         )}
@@ -80,17 +78,15 @@ export default function BoardsPage() {
                 </li>
               );
             })}
-            {!me.data?.isDemo && (
-              <li>
-                <button
-                  onClick={() => setCreating(true)}
-                  className="flex h-full min-h-[148px] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-ink-soft hover:border-cobalt hover:text-cobalt"
-                >
-                  <Plus className="h-6 w-6" />
-                  <span className="font-semibold">Create a board</span>
-                </button>
-              </li>
-            )}
+            <li>
+              <button
+                onClick={() => setCreating(true)}
+                className="flex h-full min-h-[148px] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-ink-soft hover:border-cobalt hover:text-cobalt"
+              >
+                <Plus className="h-6 w-6" />
+                <span className="font-semibold">Create a board</span>
+              </button>
+            </li>
           </ul>
         )}
       </main>

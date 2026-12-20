@@ -221,6 +221,12 @@ export function createApp(opts: { storage?: Storage } = {}) {
     const user = await store.write((db) => {
       // Self-heal: if the shared demo board was somehow removed, recreate it.
       if (!db.get("SELECT 1 FROM boards WHERE id = ?", [DEMO_BOARD_ID])) seedDemoBoard(db);
+      // Boards that visitors make with demo accounts are scratch space: clear them after a day.
+      const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      db.run(
+        `DELETE FROM boards WHERE id != ? AND created_at < ? AND created_by IN (${DEMO_USERS.map(() => "?").join(",")})`,
+        [DEMO_BOARD_ID, cutoff, ...DEMO_USERS.map((u) => u.id)],
+      );
       return db.get<UserRow>("SELECT * FROM users WHERE id = ?", [demo.id])!;
     });
     setSession(res, user.id);
@@ -262,7 +268,6 @@ export function createApp(opts: { storage?: Storage } = {}) {
     const boardId = await store.write((db) => {
       const user = db.get<UserRow>("SELECT * FROM users WHERE id = ?", [me(req)]);
       if (!user) throw new HttpError(401, "Please sign in.", "unauthenticated");
-      if (user.is_demo) throw forbidden("Demo accounts share one board. Create a free account to make your own boards.");
       const ts = now();
       const bid = id("brd");
       db.run("INSERT INTO boards(id,name,color,is_demo,version,created_by,created_at,updated_at) VALUES (?,?,?,0,1,?,?,?)", [bid, body.name, body.color ?? "#6366f1", me(req), ts, ts]);

@@ -226,7 +226,11 @@ describe("shared demo board", () => {
     const boardId = (await owner.get("/api/boards")).body.boards[0].id;
     expect((await owner.delete(`/api/boards/${boardId}`)).status).toBe(403);
     expect((await owner.post(`/api/boards/${boardId}/members`).send({ email: "x@example.com", role: "viewer" })).status).toBe(403);
-    expect((await owner.post("/api/boards").send({ name: "Mine" })).status).toBe(403);
+    // Demo owners can make scratch boards and share them with the other demo accounts.
+    const scratch = (await owner.post("/api/boards").send({ name: "Scratch" })).body.id;
+    expect((await owner.post(`/api/boards/${scratch}/members`).send({ email: "viewer@atomicflow.demo", role: "viewer" })).status).toBe(201);
+    const viewer = await demo("viewer");
+    expect((await viewer.get(`/api/boards/${scratch}`)).body.myRole).toBe("viewer");
 
     const list = (await member.get(`/api/boards/${boardId}`)).body.lists[0];
     await member.delete(`/api/cards/${(await member.get(`/api/boards/${boardId}`)).body.cards[0].id}`);
