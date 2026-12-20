@@ -94,7 +94,7 @@ export default function LoginPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 max-w-xl text-sm text-ink-faint">Open two roles in two browser windows to watch changes arrive on the other screen.</p>
+          <p className="mt-3 max-w-xl text-sm text-ink-faint">Open a second role in a private window to watch changes arrive on the other screen.</p>
         </section>
 
         <section className="rounded-2xl border border-line bg-white p-6 shadow-[0_30px_60px_-40px_rgb(27_42_65/0.45)] sm:p-8">
